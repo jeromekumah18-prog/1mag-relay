@@ -7,6 +7,7 @@ local Http = game:GetService("HttpService")
 
 local TOGGLE_KEY = Enum.KeyCode.RightShift
 local SAVE_FILE = "skybox_hub_custom.json"
+local STATE_FILE = "skybox_hub_last.json"
 local GUI_NAME = "SkyboxHub"
 
 ---------------- sky data (from your script) ----------------
@@ -310,6 +311,12 @@ current.TextColor3 = C.dim
 current.TextTruncate = Enum.TextTruncate.AtEnd
 
 local rows, selected = {}, nil
+-- remembers the picked sky (and on/off) for the next load; previews are not saved
+local function saveState()
+    pcall(function()
+        writefile(STATE_FILE, Http:JSONEncode({sky = selected, on = skyOn}))
+    end)
+end
 local function use(name, data)
     curSky = data
     if selected and rows[selected] then rows[selected].BackgroundColor3 = C.tabOff end
@@ -318,11 +325,13 @@ local function use(name, data)
     current.Text = "Sky: " .. (name or "preview")
     writeSky()
     enable(true)
+    if name then saveState() end
 end
 
 check.MouseButton1Click:Connect(function()
     if not skyOn and not curSky then use("Community 1", COMMUNITY["Community 1"]) return end
     enable(not skyOn)
+    if selected then saveState() end
 end)
 
 local function findSky(name)
@@ -447,7 +456,7 @@ button(actPanel, 8, 90, 122, 24, "Delete (name)", C.tabOn, function()
     if not custom[n] then status.Text = "No saved sky with that name" return end
     custom[n] = nil
     saveCustom()
-    if selected == "[Mine] " .. n then selected = nil current.Text = "Sky: none" curSky = nil enable(false) end
+    if selected == "[Mine] " .. n then selected = nil current.Text = "Sky: none" curSky = nil enable(false) saveState() end
     rebuildList()
     status.Text = "Deleted " .. n
 end)
@@ -473,4 +482,17 @@ end)
 
 rebuildList()
 showTab("Skybox")
+
+-- apply the last picked sky on load (the hub itself stays closed)
+pcall(function()
+    if not (isfile and isfile(STATE_FILE)) then return end
+    local state = Http:JSONDecode(readfile(STATE_FILE))
+    local data = state.sky and findSky(state.sky)
+    if not data then return end
+    selected, curSky = state.sky, data
+    rows[selected].BackgroundColor3 = C.accent
+    current.Text = "Sky: " .. selected
+    enable(state.on ~= false)
+end)
+
 gui.Parent = holder
