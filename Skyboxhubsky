@@ -1,0 +1,476 @@
+--[[  Skybox Hub  |  RightShift = open / close  |  loads closed  ]]
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
+local Http = game:GetService("HttpService")
+
+local TOGGLE_KEY = Enum.KeyCode.RightShift
+local SAVE_FILE = "skybox_hub_custom.json"
+local GUI_NAME = "SkyboxHub"
+
+---------------- sky data (from your script) ----------------
+local COMMUNITY = {
+["Community 1"]={Lf="136187602071243",Rt="88538282136851",Up="118729499049091",Dn="131058158470335",Bk="129073306650663",Ft="97935277643669"},
+["Community 2"]={Up="103036335526795",Dn="88097402230894",Lf="125043250825444",Rt="92709807443691",Ft="108214970334646",Bk="82508188595913"},
+["Community 3"]={Up="84485882938666",Dn="130132980727727",Lf="86607637878110",Rt="93774890395822",Ft="87463796581591",Bk="74755236867819"},
+["Community 4"]={Bk="17279854976",Dn="17279856318",Ft="17279858447",Lf="17279860360",Rt="17279862234",Up="17279864507"},
+["Community 5"]={Up="90647585604016",Dn="123267172798726",Lf="92915003993753",Rt="131165128505393",Ft="70590224924610",Bk="88651922011315"},
+["Community 6"]={Bk="12635309703",Dn="12635311686",Ft="12635312870",Lf="12635313718",Rt="12635315817",Up="12635316856"},
+}
+local PRESETS = {
+["Aesthetic"]={Stars=3000,Up="1417494643",MoonTex=6444320592,Ft="1417494253",Bk="1417494030",Dn="1417494146",SunTex=8281961896,Sun=0,Lf="1417494402",Rt="1417494499",Moon=0},
+["Aesthetic 2"]={Stars=3000,Up="600835177",MoonTex=6444320592,Bk="600830446",Ft="600832720",Lf="600886090",SunTex=8281961896,Sun=0,Dn="600831635",Rt="600833862",Moon=0},
+["Aesthetic 3"]={Stars=500,Up="151165227",MoonTex=6444320592,Lf="151165191",Bk="151165214",Ft="151165224",SunTex=8281961896,Sun=0,Dn="151165197",Rt="151165206",Moon=0},
+["Aesthetic Mountains"]={Stars=3000,Up="15470207755",MoonTex=6444320592,Lf="15470202648",Bk="15470198023",Ft="15470200128",SunTex=6196665106,Sun=21,Dn="15470151245",Rt="15470204862",Moon=11},
+["Alien"]={Stars=0,Up="159248176",MoonTex=6444320592,Ft="159248187",Bk="159248188",Dn="159248183",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="159248173",Rt="159248192",Moon=0},
+["Ame"]={Stars=3000,Moon=11,Up="160186148",MoonTex=6444320592,Ft="160186027",Bk="160185927",Dn="160185945",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="160186075",Rt="160186126"},
+["Antartica"]={Stars=3000,Up="2118766003",MoonTex="rbxasset://sky/moon.jpg",Ft="2118765204",Bk="2118763079",Dn="2118766919",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="2118764070",Rt="2118761853"},
+["Art"]={Stars=3000,Moon=11,Up="9831769868",MoonTex=6444320592,Ft="9831766232",Bk="9831762777",Dn="9831764283",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="9831768023",Rt="9831768909"},
+["Beach"]={Stars=0,Up="173380790",MoonTex=6444320592,Dn="173380627",Bk="173380597",Ft="173380642",SunTex=8281961896,Sun=21,Lf="173380671",Rt="173380774",Moon=11},
+["Better Night"]={Stars=3000,Up="15470303050",Ft="15470294431",Bk="15470289121",Dn="15470291746",Lf="15470297162",Rt="15470299887"},
+["Better Night 2"]={Stars=3000,Bk="248431616",Up="248431605",Dn="248431677",MoonTex=6444320592,Lf="248431686",SunTex=8281961896,Sun=0,Ft="248431598",Rt="248431611",Moon=1.5},
+["Better Night 3"]={Stars=500,Up="2670644331",MoonTex=1075087760,Lf="2670643070",Bk="2670643994",Ft="2670643214",SunTex=6196665106,Sun=21,Dn="2670643365",Rt="2670644173",Moon=1.5},
+["Better Sky"]={Stars=3000,Up="591059642",MoonTex=6444320592,Lf="591057861",Bk="591058823",Ft="591058104",SunTex=6196665106,Sun=0,Dn="591059876",Rt="591057625",Moon=0},
+["Blizzard"]={Stars=3000,Up="16653228333",MoonTex=6444320592,Bk="16653221738",Ft="16653224051",Dn="16653222701",SunTex=6196665106,Sun=21,Lf="16653225849",Rt="16653227200",Moon=0},
+["Blue Clouds"]={Stars=3000,Up="591059642",MoonTex=6444320592,Lf="591057861",Bk="591058823",Ft="591058104",SunTex=6196665106,Sun=0,Dn="591059876",Rt="591057625",Moon=0},
+["Blue Planet"]={Stars=3000,Up="16889004122",Lf="16888998994",MoonTex=6444320592,Dn="16888991855",Bk="16888989874",SunTex=8281961896,Sun=21,Ft="16888995219",Rt="16889000916",Moon=0},
+["Blue Space"]={Stars=3000,Up="16876552681",MoonTex=6444320592,Lf="16876548320",Bk="16876541778",Ft="16876546384",SunTex=8281961896,Sun=21,Dn="16876543880",Rt="16876550345",Moon=0},
+["Cloudy"]={Stars=3000,Up="4495867486",Ft="4495865458",Bk="4495864450",Dn="4495864887",Lf="4495866035",Rt="4495866584"},
+["Dark Clouds"]={Stars=0,Up="190477146",Dn="190477222",MoonTex=6444320592,Lf="190477185",Bk="190477248",SunTex=8281961896,Sun=0,Ft="190477200",Rt="190477166",Moon=1.5},
+["Darkish Pink"]={Stars=3000,Up="570555929",MoonTex=6444320592,Lf="570555840",Dn="570555964",Bk="570555736",SunTex=8281961896,Sun=21,Ft="570555800",Rt="570555882",Moon=11},
+["Dark Mountains"]={Stars=3000,Up="5098819127",MoonTex=6444320592,Bk="5098814730",Ft="5098815653",Dn="5098815227",SunTex=6196665106,Sun=0,Lf="5098816155",Rt="5098820352",Moon=0},
+["Dawn"]={Stars=3000,Moon=11,Up="250381047",Ft="250380916",Bk="250381017",Dn="254156892",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="250380953",Rt="250380985"},
+["Fake Clouds"]={Stars=3000,Up="8496897504",MoonTex=6444320592,Dn="8496896250",Bk="8496892810",Ft="8496892810",SunTex=8281961896,Sun=0,Lf="8496892810",Rt="8496892810",Moon=0},
+["Flame"]={Stars=3000,Up="6286790025",MoonTex=6444320592,Lf="6286785801",Bk="6286780109",Ft="6286784186",SunTex=8281961896,Sun=21,Dn="6286782353",Rt="6286788245",Moon=0},
+["Flaming Sunset"]={Stars=3000,Up="415688354",MoonTex=6444320592,Bk="415688378",Ft="415688242",Dn="415688193",SunTex=6196665106,Sun=0,Lf="415688310",Rt="415688274",Moon=0},
+["FPSBoost"]={Stars=3000,Up="11457548274",MoonTex=6444320592,Ft="11457548274",Lf="11457548274",Dn="11457548274",SunTex=8281961896,Sun=0,Bk="11457548274",Rt="11457548274",Moon=0},
+["Funny Storm"]={Stars=3000,Up="6280942402",MoonTex=6444320592,Dn="6280935347",Lf="6280938749",Bk="6280934001",SunTex=8281961896,Sun=21,Ft="6280936575",Rt="6280940989",Moon=0},
+["Galaxy"]={Stars=3000,Up="159454288",MoonTex=6444320592,Ft="159454293",Lf="159454293",Dn="159454296",SunTex=8281961896,Sun=0,Bk="159454299",Rt="159454293",Moon=0},
+["Galaxy 2"]={Stars=500,Up="14164405298",MoonTex=6444320592,Lf="14164398493",Bk="14164368678",Ft="14164389230",SunTex=8281961896,Sun=0,Dn="14164386126",Rt="14164402782",Moon=0},
+["Galaxy 3"]={Stars=3000,Up="14543371676",MoonTex=6444320592,Ft="14543257810",Bk="14543264135",Dn="14543358958",SunTex=8281961896,Sun=0,Lf="14543275895",Rt="14543280890",Moon=0},
+["Green Haze"]={Up="160193458",Bk="160193404",Ft="160193461",Sun=0,Lf="160193469",Rt="160193463",Dn="160193466"},
+["Hell"]={Stars=3000,Up="11730857150",MoonTex=6444320592,Bk="11730840088",Ft="11730849615",Lf="11730852920",SunTex=8281961896,Sun=0,Dn="11730842997",Rt="11730855491",Moon=11},
+["Lunar"]={Stars=3000,Up="179724054",MoonTex="rbxasset://sky/moon.jpg",Ft="179724018",Bk="179723991",Dn="179724005",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="179724029",Rt="179724037",Moon=0},
+["Lunar Night"]={Stars=0,Up="187712111",MoonTex=6444320592,Bk="187713366",Ft="187712836",Lf="187713755",SunTex=8281961896,Sun=0,Dn="187712428",Rt="187714525",Moon=0},
+["Lunar Night 2"]={Stars=3000,Up="14365026442",MoonTex=6444320592,Dn="14365026242",Lf="14365025904",Bk="14365026085",SunTex=8281961896,Sun=21,Ft="14365025735",Rt="14365025444",Moon=0},
+["Magenta Orange"]={Stars=3000,Up="566616187",MoonTex=6444320592,Ft="566616141",Bk="566616113",Dn="566616232",SunTex=8281961896,Sun=0,Lf="566616044",Rt="566616082",Moon=0},
+["Midnight"]={Stars=3000,Up="154185031",MoonTex="rbxasset://sky/moon.jpg",Ft="154185021",Bk="154185004",Dn="154184960",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="154184943",Rt="154184972",Moon=0},
+["Milkyway"]={Stars=3000,Up="137817405681365",MoonTex=6444320592,Ft="104400530594543",Bk="129876530632297",Dn="108406529909981",SunTex=8281961896,Sun=0,Lf="73372229972523",Rt="87408857415924",Moon=0},
+["Moon"]={Stars=3000,Up="17489393055",MoonTex="rbxasset://sky/moon.jpg",Ft="17489388310",Bk="17489386489",Dn="17489387417",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="17489389632",Rt="17489391101"},
+["Mountains"]={Stars=3000,Up="15359412677",Lf="15359411633",MoonTex=6444320592,Dn="15359411132",Bk="15359410490",SunTex=8281961896,Sun=21,Ft="15359412131",Rt="15359417656",Moon=0},
+["Nebula"]={Stars=3000,Up="5260824661",MoonTex=6444320592,Lf="5260800833",Dn="5260653793",Bk="5260808177",SunTex=8281961896,Sun=0,Ft="5260817288",Rt="5260811073",Moon=0},
+["Nebula 2"]={Stars=3000,Up="16932810138",MoonTex=6444320592,Ft="16932800523",Lf="16932803722",Dn="16932797813",SunTex=8281961896,Sun=0,Bk="16932794531",Rt="16932806825",Moon=0},
+["Nebula 3"]={Stars=3000,Up="17839226876",MoonTex=6444320592,Bk="17839210699",Ft="17839218166",Lf="17839220800",SunTex=8281961896,Sun=0,Dn="17839215896",Rt="17839223605",Moon=0},
+["Nebula 4"]={Stars=3000,Up="17103639457",MoonTex=6444320592,Dn="17103622190",Bk="17103618635",Ft="17103624898",SunTex=8281961896,Sun=0,Lf="17103628153",Rt="17103636666",Moon=0},
+["Nebula 5"]={Stars=3000,Up="17124369657",MoonTex=6444320592,Dn="17124359797",Bk="17124357467",Ft="17124362093",SunTex=8281961896,Sun=0,Lf="17124365127",Rt="17124367200",Moon=0},
+["Nebula 6"]={Stars=3000,Up="16694204069",MoonTex=6444320592,Lf="16694197080",Dn="16694190947",Bk="16694187412",SunTex=8281961896,Sun=21,Ft="16694194795",Rt="16694200892",Moon=11},
+["Nether World"]={Stars=3000,Up="14365019327",MoonTex=6444320592,Ft="14365018399",Lf="14365018705",Dn="14365023350",SunTex=8281961896,Sun=0,Bk="14365019002",Rt="14365018143",Moon=0},
+["New York"]={Stars=3000,Up="11333967970",MoonTex=6444320592,Bk="11333973069",Ft="11333964303",Dn="11333969768",SunTex=6196665106,Sun=0,Lf="11333971332",Rt="11333982864",Moon=0},
+["Night Mountains"]={Stars=3000,Moon=11,Up="264907379",MoonTex="rbxasset://sky/moon.jpg",Ft="264909420",Bk="264908339",Dn="264907909",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="264909758",Rt="264908886"},
+["Orange"]={Stars=3000,Up="150939082",MoonTex=6444320592,Dn="150939038",Bk="150939022",Ft="150939047",SunTex=8281961896,Sun=0,Lf="150939056",Rt="150939063",Moon=0},
+["Over Planet"]={Stars=3000,Up="165052345",MoonTex=6444320592,Lf="165052365",Dn="165052286",Bk="165052268",SunTex=8281961896,Sun=21,Ft="165052328",Rt="165052306",Moon=11},
+["Pastel"]={Stars=3000,Up="2128462236",MoonTex=6444320592,Dn="2128462480",Bk="2128458653",Ft="2128458653",SunTex=8281961896,Sun=0,Lf="2128462027",Rt="2128462027",Moon=0},
+["Pink"]={Stars=3000,Up="271077958",MoonTex=6444320592,Lf="271042310",Bk="271042516",Ft="271042556",SunTex=8281961896,Sun=0,Dn="271077243",Rt="271042467",Moon=0},
+["Pink Art"]={Stars=3000,Up="79190209626172",Ft="104560113223878",Lf="80395333901607",Dn="78865378050055",Sun=21,Bk="71607054149497",Rt="87570388049514",Moon=0},
+["Pinkie"]={Stars=0,Up="11554996247",MoonTex=6444320592,Dn="11555013415",Bk="11555017034",Ft="11555010145",SunTex=8281961896,Sun=0,Lf="11555006545",Rt="11555000712",Moon=1.5},
+["Pink Mountains"]={Stars=3000,Up="160188588",Ft="160188609",Lf="160188589",Dn="160188614",Sun=21,Bk="160188495",Rt="160188597",Moon=0},
+["Purple"]={Stars=3000,Up="8539981085",MoonTex=6444320592,Bk="8539982183",Ft="8539981721",Lf="8539981424",SunTex=8281961896,Sun=0,Dn="8539981943",Rt="8539980766",Moon=0},
+["Purple 2"]={Stars=3000,Up="8107849791",MoonTex=6444320592,Bk="8107841671",Ft="8107841671",Dn="6444884785",SunTex=6196665106,Sun=11,Lf="8107841671",Rt="8107841671",Moon=0},
+["Purple 3"]={Stars=3000,Up="433274285",MoonTex=6444320592,Ft="433274131",Lf="433274370",Dn="433274194",SunTex=8281961896,Sun=0,Bk="433274085",Rt="433274429",Moon=0},
+["Purple Clouds"]={Stars=3000,Up="570557727",MoonTex=6444320592,Dn="570557775",Lf="570557620",Bk="570557514",SunTex=8281961896,Sun=21,Ft="570557559",Rt="570557672",Moon=0},
+["Purple Mountains"]={Stars=3000,Up="17901365106",MoonTex=6444320592,Lf="17901359687",Dn="17901366771",Bk="17901353811",SunTex=8281961896,Sun=0,Ft="17901356262",Rt="17901362326",Moon=0},
+["Purple Night"]={Stars=3000,Up="5084576400",MoonTex=6444320592,Ft="5260817288",Bk="5260808177",Dn="5260653793",SunTex=8281961896,Sun=0,Lf="5260800833",Rt="5260800833",Moon=0},
+["Purple Planet"]={Stars=3000,Up="16262366016",MoonTex=6444320592,Ft="16262360469",Lf="16262362003",Dn="16262358026",SunTex=8281961896,Sun=21,Bk="16262356578",Rt="16262363873",Moon=0},
+["Purple Space"]={Stars=3000,Up="15983964246",MoonTex=6444320592,Lf="15983967420",Bk="15983968922",Ft="5260817288",SunTex=8281961896,Sun=0,Dn="15983966825",Rt="15983966246",Moon=0},
+["Realistic"]={Stars=3000,Up="402560052",MoonTex="rbxasset://sky/moon.jpg",Ft="402559953",Bk="402559900",Dn="402559927",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="402559983",Rt="402560019",Moon=0},
+["Red Night"]={Stars=3000,Up="401664936",MoonTex=6444320592,Bk="401664839",Ft="401664960",Lf="401664881",SunTex=8281961896,Sun=0,Dn="401664862",Rt="401664901",Moon=0},
+["Retro"]={Stars=3000,Up="16642401907",MoonTex="rbxasset://sky/moon.jpg",Ft="16642398372",Bk="16642396302",Dn="16642397027",SunTex="rbxasset://sky/sun.jpg",Sun=21,Lf="16642399309",Rt="16642400745",Moon=0},
+["Space"]={Stars=3000,Up="166510114",MoonTex=6444320592,Dn="166510057",Bk="166509999",Ft="166510116",SunTex=8281961896,Sun=0,Lf="166510092",Rt="166510131",Moon=0},
+["Space 2"]={Stars=3000,Up="11844053742",MoonTex=11844121592,Bk="11844076072",Dn="11844069700",Ft="11844067209",Sun=11,Lf="11844063543",Rt="11844058446",Moon=20},
+["Storm"]={Up="1618913654",MoonTex=1075087760,Ft="1618913244",Bk="1618912481",Dn="1618913943",SunTex=1084351190,Sun=0,Lf="1618912849",Rt="1618911568",Moon=0},
+["Valentines"]={Stars=3000,Up="11427771954",Ft="11427769401",Lf="11427769401",Dn="11427770685",Sun=21,Bk="11427769401",Rt="11427769401",Moon=0},
+["Winter"]={Stars=3000,Up="155674931",MoonTex=6444320592,Bk="155657655",Ft="155657609",Lf="155657671",SunTex=8281961896,Sun=21,Dn="155674246",Rt="155657619",Moon=11},
+}
+
+---------------- saved skies ----------------
+local custom = {}
+pcall(function()
+    if isfile and isfile(SAVE_FILE) then
+        local data = Http:JSONDecode(readfile(SAVE_FILE))
+        if type(data) == "table" then custom = data end
+    end
+end)
+local function saveCustom()
+    return (pcall(function() writefile(SAVE_FILE, Http:JSONEncode(custom)) end))
+end
+
+---------------- sky logic (event driven, no frame loop) ----------------
+local mySky, curSky, skyOn = nil, nil, false
+local sunOverride, starOverride
+local stash, conns = {}, {}
+
+local function aid(x)
+    x = tostring(x)
+    return x:match("^%d+$") and ("rbxassetid://" .. x) or x
+end
+
+local function writeSky()
+    local p = curSky
+    if not (p and mySky) then return end
+    mySky.SkyboxBk, mySky.SkyboxDn, mySky.SkyboxFt = aid(p.Bk), aid(p.Dn), aid(p.Ft)
+    mySky.SkyboxLf, mySky.SkyboxRt, mySky.SkyboxUp = aid(p.Lf), aid(p.Rt), aid(p.Up)
+    mySky.StarCount = starOverride or tonumber(p.Stars) or 3000
+    mySky.SunAngularSize = sunOverride or tonumber(p.Sun) or 21
+    mySky.MoonAngularSize = tonumber(p.Moon) or 11
+    mySky.SunTextureId = p.SunTex and aid(p.SunTex) or "rbxasset://sky/sun.jpg"
+    mySky.MoonTextureId = p.MoonTex and aid(p.MoonTex) or "rbxasset://sky/moon.jpg"
+end
+
+local function stashSky(c)
+    if c:IsA("Sky") and c ~= mySky then
+        table.insert(stash, c)
+        c.Parent = nil
+    end
+end
+
+local function attachSky()
+    if not skyOn then return end
+    for _, c in ipairs(Lighting:GetChildren()) do stashSky(c) end
+    if mySky and mySky.Parent == Lighting then return end
+    -- a removed or destroyed Sky is simply replaced
+    if mySky then pcall(function() mySky:Destroy() end) end
+    mySky = Instance.new("Sky")
+    mySky.Name = "SkyboxHubSky"
+    writeSky()
+    mySky.Parent = Lighting
+end
+
+local function setEnabled(on)
+    skyOn = on
+    if on then
+        attachSky()
+    else
+        if mySky then mySky:Destroy() mySky = nil end
+        for _, s in ipairs(stash) do pcall(function() s.Parent = Lighting end) end
+        stash = {}
+    end
+end
+
+table.insert(conns, Lighting.ChildAdded:Connect(function(c)
+    if skyOn and c:IsA("Sky") and c ~= mySky then
+        task.defer(function()
+            if skyOn and c.Parent == Lighting then stashSky(c) end
+        end)
+    end
+end))
+table.insert(conns, Lighting.ChildRemoved:Connect(function(c)
+    if skyOn and c == mySky then task.defer(attachSky) end
+end))
+
+---------------- UI helpers ----------------
+local C = {
+    bg = Color3.fromRGB(22, 22, 22), panel = Color3.fromRGB(27, 27, 27),
+    tabOff = Color3.fromRGB(16, 16, 16), tabOn = Color3.fromRGB(33, 33, 33),
+    border = Color3.fromRGB(6, 6, 6), accent = Color3.fromRGB(72, 64, 92),
+    text = Color3.fromRGB(215, 215, 215), dim = Color3.fromRGB(115, 115, 115),
+}
+local FONT = Enum.Font.Code
+
+local function new(class, props, parent)
+    local o = Instance.new(class)
+    for k, v in pairs(props) do o[k] = v end
+    o.Parent = parent
+    return o
+end
+local function box(parent, x, y, w, h, color, class, extra)
+    local props = {Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
+        BackgroundColor3 = color, BorderColor3 = C.border, BorderSizePixel = 1}
+    for k, v in pairs(extra or {}) do props[k] = v end
+    return new(class or "Frame", props, parent)
+end
+local function label(parent, x, y, w, h, text, center)
+    return new("TextLabel", {Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h),
+        BackgroundTransparency = 1, Font = FONT, TextSize = 13, TextColor3 = C.text, Text = text,
+        TextXAlignment = center and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left}, parent)
+end
+local function button(parent, x, y, w, h, text, color, onClick)
+    local b = box(parent, x, y, w, h, color, "TextButton",
+        {Text = text, Font = FONT, TextSize = 13, TextColor3 = C.text, AutoButtonColor = true})
+    if onClick then b.MouseButton1Click:Connect(onClick) end
+    return b
+end
+local function input(parent, x, y, w, hint)
+    return box(parent, x, y, w, 22, C.tabOff, "TextBox", {Text = "", PlaceholderText = hint,
+        PlaceholderColor3 = C.dim, Font = FONT, TextSize = 13, TextColor3 = C.text,
+        ClearTextOnFocus = false, ClipsDescendants = true})
+end
+local function panel(parent, x, w, h, title)
+    local f = box(parent, x, 0, w, h, C.panel)
+    box(f, 0, 0, w, 20, C.tabOn)
+    box(f, 0, 0, w, 1, C.accent).BorderSizePixel = 0
+    label(f, 0, 1, w, 19, title, true)
+    return f
+end
+
+---------------- window ----------------
+local function guiParent()
+    local ok, h = pcall(function() return gethui() end)
+    if ok and h then return h end
+    ok, h = pcall(function()
+        local cg = game:GetService("CoreGui")
+        local _ = cg:GetChildren()
+        return cg
+    end)
+    if ok then return h end
+    return Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local holder = guiParent()
+local old = holder:FindFirstChild(GUI_NAME)
+if old then old:Destroy() end
+
+local gui = new("ScreenGui", {Name = GUI_NAME, ResetOnSpawn = false, Enabled = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999}, nil)
+
+local WIN_W, WIN_H = 410, 450
+local win = box(gui, 0, 0, WIN_W, WIN_H, C.bg, "Frame", {Active = true})
+win.Position = UDim2.new(0.5, -WIN_W / 2, 0.5, -WIN_H / 2)
+local titleBar = new("TextLabel", {Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1,
+    Active = true, Font = FONT, TextSize = 14, TextColor3 = C.text, Text = "  skybox hub",
+    TextXAlignment = Enum.TextXAlignment.Left}, win)
+
+-- modal button frees the mouse in first person while the hub is open
+new("TextButton", {Size = UDim2.fromOffset(0, 0), Text = "", BackgroundTransparency = 1, Modal = true}, win)
+
+local pages, tabs = {}, {}
+local function showTab(name)
+    for n, p in pairs(pages) do
+        p.Visible = n == name
+        tabs[n].BackgroundColor3 = n == name and C.tabOn or C.tabOff
+    end
+end
+for i, name in ipairs({"Skybox", "Skybox Create"}) do
+    local x = 8 + (i - 1) * 197
+    tabs[name] = button(win, x, 24, 197, 24, name, C.tabOff, function() showTab(name) end)
+    box(tabs[name], 0, 0, 197, 1, C.accent).BorderSizePixel = 0
+    pages[name] = new("Frame", {Position = UDim2.fromOffset(8, 56), Size = UDim2.fromOffset(394, 386),
+        BackgroundTransparency = 1, Visible = false}, win)
+end
+
+---------------- dragging (connections live only while dragging) ----------------
+local activeDrag = {}
+local function stopDrag()
+    for _, c in ipairs(activeDrag) do c:Disconnect() end
+    activeDrag = {}
+end
+local function startDrag(onMove)
+    stopDrag()
+    activeDrag[1] = UIS.InputChanged:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then
+            onMove(i.Position)
+        end
+    end)
+    activeDrag[2] = UIS.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            stopDrag()
+        end
+    end)
+end
+local function isPress(i)
+    return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+end
+titleBar.InputBegan:Connect(function(i)
+    if not isPress(i) then return end
+    local from, pos = i.Position, win.Position
+    startDrag(function(p)
+        win.Position = UDim2.new(pos.X.Scale, pos.X.Offset + p.X - from.X, pos.Y.Scale, pos.Y.Offset + p.Y - from.Y)
+    end)
+end)
+
+---------------- Skybox tab ----------------
+local listPanel = panel(pages["Skybox"], 0, 194, 386, "Skies")
+local optPanel = panel(pages["Skybox"], 200, 194, 386, "Options")
+
+local search = input(listPanel, 6, 27, 182, "search...")
+local list = new("ScrollingFrame", {Position = UDim2.fromOffset(6, 55), Size = UDim2.fromOffset(182, 325),
+    BackgroundColor3 = C.tabOff, BorderColor3 = C.border, ScrollBarThickness = 3,
+    ScrollBarImageColor3 = C.accent, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollingDirection = Enum.ScrollingDirection.Y}, listPanel)
+new("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, list)
+
+local check = button(optPanel, 8, 30, 14, 14, "", C.tabOff)
+label(optPanel, 30, 28, 150, 18, "Enabled")
+local function enable(on)
+    setEnabled(on)
+    check.BackgroundColor3 = on and C.accent or C.tabOff
+end
+local current = label(optPanel, 8, 52, 180, 18, "Sky: none")
+current.TextColor3 = C.dim
+current.TextTruncate = Enum.TextTruncate.AtEnd
+
+local rows, selected = {}, nil
+local function use(name, data)
+    curSky = data
+    if selected and rows[selected] then rows[selected].BackgroundColor3 = C.tabOff end
+    selected = name
+    if name and rows[name] then rows[name].BackgroundColor3 = C.accent end
+    current.Text = "Sky: " .. (name or "preview")
+    writeSky()
+    enable(true)
+end
+
+check.MouseButton1Click:Connect(function()
+    if not skyOn and not curSky then use("Community 1", COMMUNITY["Community 1"]) return end
+    enable(not skyOn)
+end)
+
+local function findSky(name)
+    if name:sub(1, 7) == "[Mine] " then return custom[name:sub(8)] end
+    return COMMUNITY[name] or PRESETS[name]
+end
+
+local function filter()
+    local q = search.Text:lower()
+    for name, row in pairs(rows) do
+        row.Visible = q == "" or name:lower():find(q, 1, true) ~= nil
+    end
+end
+
+local function rebuildList()
+    for _, row in pairs(rows) do row:Destroy() end
+    rows = {}
+    local mine, community, rest = {}, {}, {}
+    for n in pairs(custom) do table.insert(mine, "[Mine] " .. n) end
+    for n in pairs(COMMUNITY) do table.insert(community, n) end
+    for n in pairs(PRESETS) do table.insert(rest, n) end
+    local order = 0
+    for _, group in ipairs({mine, community, rest}) do
+        table.sort(group)
+        for _, name in ipairs(group) do
+            order = order + 1
+            local row = new("TextButton", {Size = UDim2.new(1, -4, 0, 20), BorderSizePixel = 0,
+                BackgroundColor3 = name == selected and C.accent or C.tabOff, LayoutOrder = order,
+                Font = FONT, TextSize = 13, TextColor3 = C.text, Text = " " .. name,
+                TextXAlignment = Enum.TextXAlignment.Left}, list)
+            row.MouseButton1Click:Connect(function() use(name, findSky(name)) end)
+            rows[name] = row
+        end
+    end
+    filter()
+end
+search:GetPropertyChangedSignal("Text"):Connect(filter)
+
+button(optPanel, 8, 78, 178, 24, "Random Skybox", C.tabOn, function()
+    local names = {}
+    for n in pairs(rows) do table.insert(names, n) end
+    local n = names[math.random(#names)]
+    use(n, findSky(n))
+end)
+
+local function slider(y, text, min, max, default, step, onChange)
+    label(optPanel, 8, y, 120, 16, text)
+    local value = label(optPanel, 8, y, 178, 16, tostring(default))
+    value.TextXAlignment = Enum.TextXAlignment.Right
+    value.TextColor3 = C.dim
+    local bar = box(optPanel, 8, y + 20, 178, 10, C.tabOff, "TextButton", {Text = "", AutoButtonColor = false})
+    local fill = box(bar, 0, 0, 0, 10, C.accent)
+    fill.BorderSizePixel = 0
+    fill.Size = UDim2.fromScale((default - min) / (max - min), 1)
+    local function set(pos)
+        local a = math.clamp((pos.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        local v = math.floor((min + (max - min) * a) / step + 0.5) * step
+        fill.Size = UDim2.fromScale((v - min) / (max - min), 1)
+        value.Text = tostring(v)
+        onChange(v)
+    end
+    bar.InputBegan:Connect(function(i)
+        if isPress(i) then set(i.Position) startDrag(set) end
+    end)
+end
+slider(114, "Sun Size", 0, 60, 21, 1, function(v) sunOverride = v writeSky() end)
+slider(154, "Star Count", 0, 5000, 3000, 50, function(v) starOverride = v writeSky() end)
+
+---------------- Skybox Create tab ----------------
+local facePanel = panel(pages["Skybox Create"], 0, 250, 386, "Faces")
+local actPanel = panel(pages["Skybox Create"], 256, 138, 386, "Actions")
+
+local faces = {}
+local FACE_LIST = {{"Bk", "Back"}, {"Ft", "Front"}, {"Lf", "Left"}, {"Rt", "Right"}, {"Up", "Up"}, {"Dn", "Down"}}
+for i, f in ipairs(FACE_LIST) do
+    local y = 30 + (i - 1) * 30
+    label(facePanel, 8, y, 60, 22, f[1]:lower() .. " " .. f[2])
+    faces[f[1]] = input(facePanel, 72, y, 170, "image id")
+end
+label(facePanel, 8, 218, 60, 22, "name")
+local nameBox = input(facePanel, 72, 218, 170, "my sky")
+
+local status = label(facePanel, 8, 250, 234, 60, "")
+status.TextWrapped = true
+status.TextColor3 = C.dim
+status.TextYAlignment = Enum.TextYAlignment.Top
+
+local function readFaces()
+    local data = {}
+    for _, f in ipairs(FACE_LIST) do
+        local v = faces[f[1]].Text:gsub("%s", "")
+        local id = v:match("^(%d+)$") or v:match("^rbxassetid://(%d+)$")
+        if not id then
+            status.Text = (v == "" and "Missing face: " or "Not a valid id: ") .. f[2]
+            return nil
+        end
+        data[f[1]] = id
+    end
+    return data
+end
+local function cleanName()
+    return (nameBox.Text:gsub("[^%w _%-]", ""):match("^%s*(.-)%s*$"))
+end
+
+button(actPanel, 8, 30, 122, 24, "Preview", C.tabOn, function()
+    local data = readFaces()
+    if data then use(nil, data) status.Text = "Previewing" end
+end)
+button(actPanel, 8, 60, 122, 24, "Add to Skybox", C.accent, function()
+    local data = readFaces()
+    if not data then return end
+    local n = cleanName()
+    if n == "" then status.Text = "Type a name first" return end
+    custom[n] = data
+    local saved = saveCustom()
+    rebuildList()
+    use("[Mine] " .. n, data)
+    status.Text = "Added [Mine] " .. n .. (saved and "" or " (this session only: cannot write files)")
+end)
+button(actPanel, 8, 90, 122, 24, "Delete (name)", C.tabOn, function()
+    local n = cleanName()
+    if not custom[n] then status.Text = "No saved sky with that name" return end
+    custom[n] = nil
+    saveCustom()
+    if selected == "[Mine] " .. n then selected = nil current.Text = "Sky: none" curSky = nil enable(false) end
+    rebuildList()
+    status.Text = "Deleted " .. n
+end)
+button(actPanel, 8, 120, 122, 24, "Clear Boxes", C.tabOn, function()
+    for _, tb in pairs(faces) do tb.Text = "" end
+    nameBox.Text = ""
+    status.Text = ""
+end)
+
+---------------- open / close ----------------
+table.insert(conns, UIS.InputBegan:Connect(function(i)
+    if i.KeyCode == TOGGLE_KEY and not UIS:GetFocusedTextBox() then
+        gui.Enabled = not gui.Enabled
+        if not gui.Enabled then stopDrag() end
+    end
+end))
+
+gui.Destroying:Connect(function()
+    stopDrag()
+    for _, c in ipairs(conns) do c:Disconnect() end
+    setEnabled(false)
+end)
+
+rebuildList()
+showTab("Skybox")
+gui.Parent = holder
